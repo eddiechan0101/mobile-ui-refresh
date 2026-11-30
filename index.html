@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InjureFree Mobile — UI Refresh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ink */
+  --ink:#191B32; --ink-2:#4A4D63; --ink-3:#6B6F85; --icon-muted:#9295A3;
+  /* Surfaces */
+  --canvas:#F5F6F8; --surface:#FFFFFF; --sunken:#ECEEF2; --border:#E2E4EA; --border-strong:#C5C8D3;
+  /* Brand */
+  --mint:#4DC591; --mint-press:#3DB380; --green-deep:#0A7A50; --mint-tint:#E6F6EE;
+  /* Status */
+  --red:#C8202B; --red-tint:#FDECEC; --amber:#8A5300; --amber-tint:#FFF1D1;
+  --indigo:#4F55C9; --indigo-tint:#EEEFFF;
+  --display:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body:system-ui, -apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.s{width:16px;height:16px}
+.i.l{width:24px;height:24px}
+
+/* ───────── Board chrome ───────── */
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.top{padding:72px 0 48px;border-bottom:1px solid var(--border)}
+.eyebrow{font:700 12px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--green-deep)}
+h1{font:800 clamp(34px,5vw,54px)/1.05 var(--display);letter-spacing:-.025em;margin:16px 0 20px;max-width:16ch;text-wrap:balance}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:62ch}
+section{padding:64px 0;border-bottom:1px solid var(--border)}
+h2{font:800 28px/1.2 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--ink-2);max-width:68ch;margin-bottom:32px}
+h3{font:700 15px/1.3 var(--display);margin-bottom:12px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}
+.principles p{color:var(--ink-2);font-size:15px}
+.principles b{display:block;font:700 17px/1.3 var(--display);color:var(--ink);margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:40px 48px}
+.cols.comp{grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr))}
+.cols>*{min-width:0}
+code{font:13px/1 ui-monospace,Consolas,monospace;background:var(--sunken);padding:2px 6px;border-radius:5px}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.sw{border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:12px;line-height:1.4}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px}
+.sw b{display:block;font-size:13px}
+.sw span{color:var(--ink-3);font-family:ui-monospace,Consolas,monospace}
+
+.type-row{display:grid;grid-template-columns:110px 1fr;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--border)}
+.type-row small{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--ink-3)}
+
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ba>div{background:var(--canvas);border-radius:16px;padding:16px}
+.ba .tag{font:700 11px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px}
+.ba .why{font-size:13px;color:var(--ink-2);margin-top:12px;line-height:1.45}
+@media (max-width:560px){.ba{grid-template-columns:1fr}}
+
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:64px 40px}
+figure{display:flex;flex-direction:column;align-items:center;min-width:0}
+.scroller{max-width:100%;overflow-x:auto}
+figcaption{width:100%;max-width:380px;margin-top:20px}
+figcaption b{font:700 17px/1.3 var(--display)}
+figcaption ul{margin-top:8px;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.5}
+figcaption li+li{margin-top:4px}
+
+/* ───────── Phone frame + app UI (everything below mirrors RN styles) ───────── */
+.phone{width:380px;height:780px;border:10px solid #101223;border-radius:46px;background:var(--canvas);overflow:hidden;position:relative;font:15px/22px var(--body);color:var(--ink);flex:none;display:flex;flex-direction:column}
+.sb{height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+.sb span:last-child{letter-spacing:2px;font-size:10px}
+.body{flex:1;min-height:0;overflow:hidden;padding:0 20px;position:relative}
+.white{background:var(--surface)}
+
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 0 16px}
+.hdr .org{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-3)}
+.title{font:800 28px/34px var(--display);letter-spacing:-.02em}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px/1 var(--display);flex:none}
+.avatar.tint{background:var(--mint-tint);color:var(--green-deep)}
+.avatar.xl{width:72px;height:72px;font-size:26px}
+
+.search{display:flex;gap:8px;margin-bottom:12px}
+.field{flex:1;height:48px;border-radius:12px;background:var(--sunken);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-3)}
+.iconbtn{width:48px;height:48px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;position:relative;flex:none}
+.iconbtn em{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font:700 10px/18px var(--body);text-align:center}
+
+.chips{display:flex;gap:8px;margin:0 -20px 16px;padding:0 20px;overflow:hidden;white-space:nowrap}
+.chip{height:36px;padding:0 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;flex:none}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip em,.tab em{font:700 10px/16px var(--body);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;text-align:center}
+.fchip{height:28px;padding:0 6px 0 10px;border-radius:14px;background:var(--sunken);font-size:13px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-size:17px;line-height:22px;font-weight:600}
+.meta{font-size:13px;line-height:18px;color:var(--ink-3)}
+.card .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;line-height:18px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.card .r2 b{font-weight:600;color:var(--ink)}
+.card .r2 span{display:inline-flex;align-items:center;gap:4px}
+
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.red{background:var(--red-tint);color:var(--red)}
+.pill.amber{background:var(--amber-tint);color:var(--amber)}
+.pill.green{background:var(--mint-tint);color:var(--green-deep)}
+.pill.grey{background:var(--sunken);color:var(--ink-2)}
+
+.fab{position:absolute;right:20px;bottom:16px;width:56px;height:56px;border-radius:18px;background:var(--mint);color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 20px rgba(25,27,50,.22)}
+
+.tabbar{height:76px;flex:none;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:8px 6px 0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:14px;font-weight:600;color:var(--ink-3)}
+.tab .ic{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;position:relative}
+.tab .ic em{position:absolute;top:-3px;right:6px}
+.tab.on{color:var(--ink)}
+.tab.on .ic{background:var(--mint-tint);color:var(--green-deep)}
+
+.btn{height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;background:var(--mint);color:var(--ink);padding:0 20px}
+.btn.ghost{background:var(--surface);border:1px solid var(--border-strong)}
+.btn.sm{height:36px;border-radius:18px;font-size:14px;padding:0 16px}
+.btn.quiet{background:none;color:var(--ink-2)}
+.link{color:var(--green-deep);font-weight:600;font-size:14px}
+
+.lbl{font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2);margin-bottom:6px;display:block}
+.in{height:52px;border-radius:12px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;margin-bottom:16px}
+.in .ph{color:var(--ink-3)}
+.in.focus{border:2px solid var(--ink);padding:0 13px}
+.in.area{height:84px;align-items:flex-start;padding-top:12px;color:var(--ink-2);font-size:14px;line-height:20px}
+.in .i{color:var(--ink-3)}
+.seg{display:flex;background:var(--sunken);border-radius:12px;padding:4px;margin-bottom:16px}
+.seg span{flex:1;height:40px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--ink-2)}
+.seg .on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(25,27,50,.14)}
+
+.nav{display:flex;align-items:center;gap:8px;height:52px;margin:0 -8px}
+.nav .back{width:40px;height:40px;display:grid;place-items:center}
+.nav .t{flex:1;min-width:0}
+.nav .t b,.nav .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .t b{font:700 17px/22px var(--display)}
+.nav .t span{font-size:12px;line-height:16px;color:var(--ink-3)}
+.steps{display:flex;gap:4px;margin:12px 0 6px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--sunken)}
+.steps i.d{background:var(--mint)}
+.steps i.c{background:var(--ink)}
+.stepl{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--ink-3);font-weight:600;margin-bottom:20px}
+.stepl b{color:var(--ink)}
+.actionbar{flex:none;background:var(--surface);border-top:1px solid var(--border);padding:12px 20px 24px;display:flex;gap:10px}
+
+.sect{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:20px 4px 8px}
+.group{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px}
+.row+.row{border-top:1px solid var(--border)}
+.row .tile{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--mint-tint);color:var(--green-deep);flex:none}
+.row .tile.in2{background:var(--indigo-tint);color:var(--indigo)}
+.row .tile.gr{background:var(--sunken);color:var(--ink-2)}
+.row .g{flex:1;min-width:0;font-weight:500}
+.row .g small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:18px;color:var(--ink-3);font-weight:400}
+.row>.i:last-child{color:var(--icon-muted)}
+
+.hero{background:var(--ink);color:#fff;border-radius:20px;padding:20px;display:flex;align-items:center;gap:18px}
+.ring{width:92px;height:92px;flex:none;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font:800 24px/1 var(--display);font-variant-numeric:tabular-nums}
+.ring b small{font-size:13px;font-weight:700}
+.hero p{font-size:13px;line-height:18px;color:#B9BCCB;margin-top:4px}
+.hero .pill{margin-top:10px;background:rgba(255,255,255,.12);color:#FFD27A}
+
+/* legacy look, used only in before/after */
+.old-card{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 4px 6px rgba(0,0,0,.08);font:14px/1.3 var(--body)}
+.old-btn{background:#4DC591;color:#fff;border-radius:8px;padding:10px 16px;text-align:center;font:600 14px/20px var(--body)}
+.old-in{height:45px;border:1px solid #B0B0B0;border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 12px;color:#9295A3;font-size:15px}
+
+/* ───────── Overlays: sheets, pickers, menus, feedback ───────── */
+.scrim{position:absolute;inset:0;background:rgba(16,18,35,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;padding:8px 20px 24px;box-shadow:0 -8px 30px rgba(16,18,35,.18)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:0 auto 14px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh b{font:700 18px/24px var(--display)}
+.sh .link{font-size:15px}
+.sh small{display:block;font-size:13px;line-height:18px;color:var(--ink-3)}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--border);font-size:16px}
+.opt.sel{font-weight:600}
+.opt>.i:last-child{margin-left:auto;color:var(--green-deep);stroke-width:2.4}
+.cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--border-strong);display:grid;place-items:center;flex:none}
+.cb.on{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.cb .i{width:14px;height:14px;stroke-width:3}
+.quick{display:flex;gap:8px;margin-bottom:14px}
+.quick .chip{height:32px;font-size:13px;padding:0 12px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.calh span{display:flex;gap:4px;color:var(--ink-2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-variant-numeric:tabular-nums;margin-bottom:16px}
+.cal i{font-style:normal;font-size:12px;font-weight:600;color:var(--ink-3);height:28px;line-height:28px}
+.cal span{height:40px;display:grid;place-items:center;font-size:15px}
+.cal span b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:500}
+.cal .on b{background:var(--mint);font-weight:700}
+.cal .today b{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cal .off{color:var(--icon-muted)}
+.wheel{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;position:relative;margin-bottom:16px;font-variant-numeric:tabular-nums}
+.wheel::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--sunken)}
+.wheel div{position:relative}
+.wheel span{display:block;height:44px;line-height:44px;font-size:20px;color:var(--icon-muted)}
+.wheel span.n{color:var(--ink-3)}
+.wheel span.c{color:var(--ink);font-weight:700;font-size:22px}
+.dial{position:absolute;right:20px;bottom:168px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.dial div{display:flex;align-items:center;gap:12px;color:#fff;font-weight:600}
+.dial span{width:48px;height:48px;border-radius:16px;background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 16px rgba(16,18,35,.25)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.in.err{border:2px solid var(--red);padding:0 13px;margin-bottom:6px}
+.errm{display:flex;align-items:center;gap:6px;color:var(--red);font-size:13px;line-height:18px;font-weight:500;margin-bottom:14px}
+.req{color:var(--red)}
+.toast{position:absolute;left:16px;right:16px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:20px;font-weight:600;box-shadow:0 10px 24px rgba(16,18,35,.3)}
+.toast small{display:block;font-weight:400;color:#B9BCCB;font-size:13px}
+.toast .i{color:var(--mint)}
+.toast.bad .i{color:#FF8A8F}
+
+/* ───────── Offline states ───────── */
+.strip{height:34px;flex:none;background:var(--ink);color:#fff;font-size:13px;line-height:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.strip .i{width:16px;height:16px}
+.strip.ok{background:var(--mint);color:var(--ink)}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--sunken);border-radius:12px;padding:10px 12px;font-size:13px;line-height:18px;color:var(--ink-2);margin-bottom:16px}
+.hint .i{width:18px;height:18px;color:var(--ink-2)}
+.dis{opacity:.45}
+.empty{text-align:center;padding:44px 16px 0}
+.empty .circ{width:72px;height:72px;border-radius:50%;background:var(--sunken);color:var(--ink-2);display:grid;place-items:center;margin:0 auto 16px}
+.empty .circ .i{width:32px;height:32px}
+.empty b{display:block;font:700 18px/24px var(--display);margin-bottom:6px}
+.empty p{color:var(--ink-2);font-size:14px;line-height:20px;margin-bottom:20px}
+.empty .btn{display:inline-flex}
+.card .errline{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--red-tint);color:var(--red);font-size:13px;line-height:18px;font-weight:500;display:flex;gap:6px;align-items:center}
+.pill.spin::before{width:8px;height:8px;background:none;border:2px solid currentColor;border-right-color:transparent}
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.200-5 6.500-5s5.900 1.600 6.500 5M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 15.300c1.700.700 2.700 2.200 3 4.700"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.500c0 4.300 2.900 7.700 7 9.500 4.100-1.800 7-5.200 7-9.500V6z"/></symbol>
+  <symbol id="check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.800 2.800L16 9.500"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c.800-4 4-6 8-6s7.200 2 8 6"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.500"/><path d="m11.500 11.500 8-8M16 7l3 3"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.600 7.100L4 20l1-4.200A8 8 0 1 1 20 12z"/></symbol>
+  <symbol id="attach" viewBox="0 0 24 24"><path d="m20 11-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700L9.500 17a1.700 1.700 0 0 1-2.400-2.400L14.500 7"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.300M4 12a8 8 0 0 1 14-5.300M18 3v4h-4M6 21v-4h4"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 4 3 3-2 4 3"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.5"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 13h3"/></symbol>
+  <symbol id="kit" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></symbol>
+  <symbol id="offline" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.7-7.9M9.200 6.300A5.500 5.500 0 0 1 17.400 10 4 4 0 0 1 20 16.800M10.500 18H16M4 4l16 16"/></symbol>
+  <symbol id="online" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.950A5.500 5.500 0 0 1 17.400 10 4 4 0 0 1 17 18z"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">InjureFree Mobile · UI refresh proposal</div>
+  <h1>Built to be read on a sideline.</h1>
+  <p class="lede">The app is used standing up, outdoors, one-handed, in the minute after an athlete goes down. This refresh keeps the InjureFree mint and navy, and spends everything else on legibility: clearance status you can read at arm's length, bigger touch targets, flat calm surfaces, and one consistent set of components.</p>
+</div></header>
+
+<main>
+<section><div class="wrap">
+  <h2>Direction</h2>
+  <p class="sub">Four decisions drive every screen below.</p>
+  <div class="principles">
+    <p><b>Status is the only loud colour</b>Red, amber and green are reserved for clearance status and errors. Lavender glows, orange filter chips and tinted shadows are retired, so a "Not cleared" pill is the brightest thing on screen.</p>
+    <p><b>Mint carries ink, not white</b>White text on the brand mint is 2.2:1 and washes out in sunlight. Navy ink on mint is 7.8:1 and keeps the exact brand colour. Green text on white uses a deeper green.</p>
+    <p><b>Flat surfaces, one border</b>Grey canvas, white cards, a single hairline border. Shadows are kept for things that really float: the add button and bottom sheets. The blurred blob backgrounds go.</p>
+    <p><b>Sized for thumbs</b>Controls are 48–52pt tall (today 45 and ~40). Body text drops from 17–18 to 15 with a real hierarchy, so more reports fit and names still read first.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Foundations</h2>
+  <p class="sub">Drop-in values are in <code>tokens.ts</code> next to this file. Existing <code>COLORS</code> / <code>FONTS</code> keys stay as aliases so nothing breaks during rollout.</p>
+  <div class="cols">
+    <div>
+      <h3>Colour</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#191B32"></i><div><b>Ink</b><span>#191B32</span></div></div>
+        <div class="sw"><i style="background:#4A4D63"></i><div><b>Ink 2 · body</b><span>#4A4D63</span></div></div>
+        <div class="sw"><i style="background:#6B6F85"></i><div><b>Ink 3 · meta</b><span>#6B6F85</span></div></div>
+        <div class="sw"><i style="background:#F5F6F8"></i><div><b>Canvas</b><span>#F5F6F8</span></div></div>
+        <div class="sw"><i style="background:#ECEEF2"></i><div><b>Sunken</b><span>#ECEEF2</span></div></div>
+        <div class="sw"><i style="background:#E2E4EA"></i><div><b>Border</b><span>#E2E4EA</span></div></div>
+        <div class="sw"><i style="background:#4DC591"></i><div><b>Mint · fills</b><span>#4DC591</span></div></div>
+        <div class="sw"><i style="background:#0A7A50"></i><div><b>Green · text</b><span>#0A7A50</span></div></div>
+        <div class="sw"><i style="background:#E6F6EE"></i><div><b>Mint tint</b><span>#E6F6EE</span></div></div>
+        <div class="sw"><i style="background:#C8202B"></i><div><b>Not cleared</b><span>#C8202B</span></div></div>
+        <div class="sw"><i style="background:#8A5300"></i><div><b>Limited</b><span>#8A5300</span></div></div>
+        <div class="sw"><i style="background:#4F55C9"></i><div><b>Indigo · icons</b><span>#4F55C9</span></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Type</h3>
+      <div class="type-row"><small>Display 28/34</small><span style="font:800 28px/34px var(--display);letter-spacing:-.02em">Reports</span></div>
+      <div class="type-row"><small>Title 20/26</small><span style="font:700 20px/26px var(--display)">Incident Report</span></div>
+      <div class="type-row"><small>Headline 17/22</small><span style="font-size:17px;line-height:22px;font-weight:600">Jordan Alvarez</span></div>
+      <div class="type-row"><small>Body 15/22</small><span style="font-size:15px;line-height:22px">Rolled ankle during second-half drill.</span></div>
+      <div class="type-row"><small>Label 13/18</small><span style="font-size:13px;font-weight:600;color:var(--ink-2)">Body Part</span></div>
+      <div class="type-row"><small>Caption 12/16</small><span style="font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums">11/14/2026 · #20418</span></div>
+      <p style="font-size:14px;color:var(--ink-2);margin-top:14px">Manrope 700/800 for screen titles and big numbers only, applied centrally through <code>&lt;Text h1–h4&gt;</code>. Everything else stays on the system font (SF / Roboto), so the 400 existing <code>fontWeight</code> usages keep working.</p>
+      <h3 style="margin-top:28px">Shape &amp; space</h3>
+      <p style="font-size:14px;color:var(--ink-2)">4pt grid · 20pt screen gutter · radius 12 controls, 16 cards, full for chips and pills · controls 48–52pt tall · cards use a 1px border instead of a shadow.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Components, before and after</h2>
+  <p class="sub">Each of these is one shared component in <code>components/ui</code>, so the change lands across the app at once.</p>
+  <div class="cols comp">
+    <div>
+      <h3>Report card · <code>ListCard</code> + new <code>StatusPill</code></h3>
+      <div class="ba">
+        <div><div class="tag">Today</div>
+          <div class="old-card">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:17px;color:#df1a24">Jordan Alvarez</b><span style="color:#9295A3;font-size:13px">20418</span></div>
+            <div style="color:#9295A3;font-size:13px;margin-top:4px">Varsity Football / Westfield HS</div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px"><span style="color:rgba(25,27,50,.6);font-size:17px">Concussion</span><span style="color:#9295A3">11/14/2026</span></div>
+          </div>
+          <p class="why">Status is only a red name, with no label. Meta text is 3:1 grey.</p>
+        </div>
+        <div><div class="tag">Proposed</div>
+          <div class="card" style="margin:0">
+            <div class="r1"><div><div class="name">Jordan Alvarez</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not cleared</span></div>
+            <div class="r2"><b>Concussion</b><span>11/14/2026 · #20418</span></div>
+          </div>
+          <p class="why">Status is named and never colour-only. Name stays ink.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Button and input · <code>Button</code>, <code>Input</code></h3>
+      <div class="ba">
+        <div><div class="tag">Today</div>
+          <div class="old-in">Email</div>
+          <div class="old-btn" style="margin-top:12px">Sign In</div>
+          <p class="why">White on mint is 2.2:1. 45pt field, ~40pt button.</p>
+        </div>
+        <div><div class="tag">Proposed</div>
+          <span class="lbl">Email</span>
+          <div class="in" style="margin-bottom:12px"><span class="ph">you@school.org</span></div>
+          <div class="btn">Sign in</div>
+          <p class="why">Ink on mint is 7.8:1. 52pt, label always above the field.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Tabs · <code>Tab</code></h3>
+      <div class="ba">
+        <div><div class="tag">Today</div>
+          <div style="display:flex;border-bottom:2px solid #e0e0e0;font-size:14px;background:#fff">
+            <span style="padding:10px 12px;color:#4DC591;font-weight:600;border-bottom:2px solid #4DC591;margin-bottom:-2px">Incident Reports</span>
+            <span style="padding:10px 12px;color:#9295A3">Treatment Logs</span>
+          </div>
+          <p class="why">Mint label on white is 2.2:1; inactive is 3:1.</p>
+        </div>
+        <div><div class="tag">Proposed</div>
+          <div style="display:flex;gap:8px;overflow:hidden"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs <em>3</em></span></div>
+          <p class="why">Scrollable pills. Two-option switches use the segmented control.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Status pills and edit header</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+        <span class="pill red">Not cleared</span><span class="pill amber">Limited</span><span class="pill green">Cleared</span><span class="pill grey">Pending sync</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="btn sm ghost">Discard</span><span class="btn sm">Save</span><span class="btn sm ghost">Edit</span>
+      </div>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:12px">Labelled pill buttons in every form header, from one shared <code>ScreenHeader</code> (replaces the block copy-pasted in ReportForm, TeamForm and AthleteForm).</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Screens</h2>
+  <p class="sub">Six representative screens. Names, teams and numbers are sample data; form fields follow the current screens.</p>
+  <div class="screens">
+
+  <!-- LOGIN -->
+  <figure><div class="scroller"><div class="phone white">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body" style="padding:0 24px">
+      <img src="assets/IF-logo.png" alt="InjureFree" style="height:40px;margin:36px 0 44px;display:block">
+      <div class="title">Sign in</div>
+      <p style="color:var(--ink-2);margin:6px 0 28px">Use your InjureFree email and password.</p>
+      <span class="lbl">Email</span>
+      <div class="in focus"><span>coach.rivera@westfield.org</span></div>
+      <span class="lbl">Password</span>
+      <div class="in"><span style="letter-spacing:3px">••••••••••</span><svg class="i"><use href="#eye"/></svg></div>
+      <div class="link" style="margin:-4px 0 24px">Forgot password?</div>
+      <div class="btn">Sign in</div>
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-3);font-size:13px"><i style="flex:1;height:1px;background:var(--border)"></i>or<i style="flex:1;height:1px;background:var(--border)"></i></div>
+      <div class="btn ghost"><img src="assets/smcc_small_logo.png" alt="" style="width:22px;height:22px">Sign in with SMCC</div>
+      <p style="text-align:center;margin-top:28px;font-size:14px;color:var(--ink-2)">Didn't get your invite? <span class="link">Resend registration email</span></p>
+    </div>
+  </div></div>
+  <figcaption><b>Sign in</b><ul>
+    <li>Full-width form (today it is a fixed 288pt column) on a plain white screen; blurred blobs and the glowing button shadow removed.</li>
+    <li>Labels above fields instead of placeholder-only; show-password toggle added.</li>
+    <li>SMCC SSO becomes a neutral secondary button under an "or" divider.</li>
+  </ul></figcaption></figure>
+
+  <!-- REPORTS -->
+  <figure><div class="scroller"><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body">
+      <div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div>
+      <div class="search"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg><em>1</em></div></div>
+      <div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs <em>3</em></span><span class="chip">Treatment Tracker</span></div>
+      <span class="fchip">Status: Not cleared, Limited <svg class="i s"><use href="#x"/></svg></span>
+
+      <div class="card"><div class="r1"><div><div class="name">Jordan Alvarez</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not cleared</span></div>
+        <div class="r2"><b>Concussion</b><span><svg class="i s"><use href="#attach"/></svg>11/14/2026 · #20418</span></div></div>
+      <div class="card"><div class="r1"><div><div class="name">Maya Chen</div><div class="meta">Girls Soccer · Westfield HS</div></div><span class="pill amber">Limited</span></div>
+        <div class="r2"><b>Ankle sprain</b><span>11/12/2026 · #20391</span></div></div>
+      <div class="card"><div class="r1"><div><div class="name">Sam Ortiz</div><div class="meta">JV Basketball · Westfield HS</div></div><span class="pill grey">Pending sync</span></div>
+        <div class="r2"><b>Finger dislocation</b><span><svg class="i s"><use href="#sync"/></svg>Saved offline</span></div></div>
+      <div class="card"><div class="r1"><div><div class="name">Devon Brooks</div><div class="meta">Wrestling · Westfield HS</div></div><span class="pill green">Cleared</span></div>
+        <div class="r2"><b>Shoulder strain</b><span>11/03/2026 · #20317</span></div></div>
+      <div class="fab"><svg class="i l" style="stroke-width:2.2"><use href="#plus"/></svg></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div>
+    </div>
+  </div></div>
+  <figcaption><b>Reports (home)</b><ul>
+    <li>Large title with org name and the profile avatar; the curved, lavender-shadowed search panel is replaced by a flat field plus a filter button that shows the active filter count.</li>
+    <li>Clearance status is a labelled pill on every card. Offline drafts use the same pill slot ("Pending sync", "Error").</li>
+    <li>Active filters are quiet grey chips, not orange.</li>
+    <li>Add button keeps the existing speed-dial actions; tab bar marks the active tab with a tinted pill and dark label.</li>
+  </ul></figcaption></figure>
+
+  <!-- REPORT FORM -->
+  <figure><div class="scroller"><div class="phone white">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body">
+      <div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div>
+      <div class="steps"><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div>
+      <div class="stepl"><span><b>Injury</b> · step 2 of 6</span><span>Next: Symptoms</span></div>
+
+      <span class="lbl">Body Side</span>
+      <div class="seg"><span>Left</span><span class="on">Right</span><span>Both</span><span>N/A</span></div>
+      <span class="lbl">Body Part</span>
+      <div class="in"><span>Head</span><svg class="i"><use href="#down"/></svg></div>
+      <span class="lbl">Injury</span>
+      <div class="in"><span>Concussion</span><svg class="i"><use href="#down"/></svg></div>
+      <span class="lbl">Return to activity immediately?</span>
+      <div class="seg"><span>Yes</span><span class="on">No</span></div>
+      <span class="lbl">Description</span>
+      <div class="in area">Helmet-to-helmet contact on kickoff return. Reported headache and dizziness on the sideline.</div>
+    </div>
+    <div class="actionbar"><div class="btn ghost" style="flex:1">Back</div><div class="btn" style="flex:2">Next: Symptoms</div></div>
+  </div></div>
+  <figcaption><b>Incident report form</b><ul>
+    <li>Six-segment progress bar with a named step replaces the tab strip, so "where am I, what's next" is one glance. Tapping a segment still jumps to that step.</li>
+    <li>Labelled Save / Discard pills in the header; Back / Next pinned at the bottom in thumb reach.</li>
+    <li>Short option sets (body side, yes/no) become segmented controls: one tap instead of opening a picker.</li>
+  </ul></figcaption></figure>
+
+  <!-- ROSTERS -->
+  <figure><div class="scroller"><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body">
+      <div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Rosters</div></div><div class="avatar">CR</div></div>
+      <div class="seg" style="margin-bottom:12px"><span class="on">Athletes</span><span>Teams</span></div>
+      <div class="search"><div class="field"><svg class="i"><use href="#search"/></svg>Search athletes</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div>
+      <div class="group" style="margin-bottom:12px"><div class="row"><span class="tile" style="background:var(--red-tint);color:var(--red)"><svg class="i"><use href="#user"/></svg></span><div class="g">Pending athletes<small>2 waiting for your approval</small></div><svg class="i"><use href="#chev"/></svg></div></div>
+      <div class="group">
+        <div class="row"><span class="avatar tint">JA</span><div class="g">Jordan Alvarez<small>Male · 03/14/2009</small></div><span class="pill red">Not cleared</span></div>
+        <div class="row"><span class="avatar tint">DB</span><div class="g">Devon Brooks<small>Male · 08/02/2008</small></div><svg class="i"><use href="#chev"/></svg></div>
+        <div class="row"><span class="avatar tint">MC</span><div class="g">Maya Chen<small>Female · 11/27/2009</small></div><span class="pill amber">Limited</span></div>
+        <div class="row"><span class="avatar tint">PN</span><div class="g">Priya Nair<small>Female · 01/09/2010</small></div><svg class="i"><use href="#chev"/></svg></div>
+        <div class="row"><span class="avatar tint">SO</span><div class="g">Sam Ortiz<small>Male · 06/21/2009</small></div><svg class="i"><use href="#chev"/></svg></div>
+        <div class="row"><span class="avatar tint">LW</span><div class="g">Lena Whitfield<small>Female · 04/30/2008</small></div><svg class="i"><use href="#chev"/></svg></div>
+      </div>
+      <div class="fab"><svg class="i l" style="stroke-width:2.2"><use href="#plus"/></svg></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div>
+      <div class="tab on"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div>
+    </div>
+  </div></div>
+  <figcaption><b>Rosters</b><ul>
+    <li>Long name lists become dense grouped rows with initials, roughly twice as many athletes per screen as today's one-card-each list.</li>
+    <li>Athletes / Teams is a segmented control; pending approvals get their own row at the top instead of only a badge.</li>
+    <li>Optional: show the athlete's clearance pill here too. That needs <code>overall_status</code> on the roster API, which the list does not return today.</li>
+  </ul></figcaption></figure>
+
+  <!-- COMPLIANCE -->
+  <figure><div class="scroller"><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body">
+      <div class="hdr"><div><div class="org">Org Admin · Westfield High School</div><div class="title">Hello, Carla</div></div><div class="avatar">CR</div></div>
+      <div class="hero">
+        <div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle cx="46" cy="46" r="40" fill="none" stroke="#4DC591" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.300" stroke-dashoffset="70.400"/></svg><b>72<small>%</small></b></div>
+        <div><div style="font:700 17px/22px var(--display)">Compliance completion</div><p>Finish your remaining training to be fully compliant.</p><span class="pill">Incomplete</span></div>
+      </div>
+      <div class="sect">Your requirements</div>
+      <div class="group">
+        <div class="row"><span class="tile in2"><svg class="i"><use href="#check-c"/></svg></span><div class="g">Compliance Center<small>Required training and forms</small></div><svg class="i"><use href="#chev"/></svg></div>
+        <div class="row"><span class="tile"><svg class="i"><use href="#doc"/></svg></span><div class="g">Org Docs / Additional Training<small>Documents from your organization</small></div><svg class="i"><use href="#chev"/></svg></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div>
+      <div class="tab on"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div>
+    </div>
+  </div></div>
+  <figcaption><b>Compliance</b><ul>
+    <li>The percentage is the headline: one dark card with a progress ring and the Complete / Incomplete status, replacing the role illustration and separate Role / Status text block.</li>
+    <li>The two destinations are grouped rows with a one-line description, the same row component Profile uses.</li>
+  </ul></figcaption></figure>
+
+  <!-- PROFILE -->
+  <figure><div class="scroller"><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="body">
+      <div style="display:flex;align-items:center;gap:16px;padding:16px 0 4px">
+        <div class="avatar xl">C</div>
+        <div><div style="font:800 22px/28px var(--display);letter-spacing:-.01em">Carla Rivera</div><div class="meta">Westfield High School</div><span class="pill grey" style="margin-top:6px">Org Admin</span></div>
+      </div>
+      <div class="sect">Account</div>
+      <div class="group">
+        <div class="row"><span class="tile"><svg class="i"><use href="#user"/></svg></span><div class="g">Profile Information</div><svg class="i"><use href="#chev"/></svg></div>
+        <div class="row"><span class="tile in2"><svg class="i"><use href="#key"/></svg></span><div class="g">Change Password</div><svg class="i"><use href="#chev"/></svg></div>
+      </div>
+      <div class="sect">Settings</div>
+      <div class="group"><div class="row"><span class="tile"><svg class="i"><use href="#mail"/></svg></span><div class="g">Email Alerts</div><svg class="i"><use href="#chev"/></svg></div></div>
+      <div class="sect">Support</div>
+      <div class="group"><div class="row"><span class="tile"><svg class="i"><use href="#chat"/></svg></span><div class="g">Send Feedback</div><svg class="i"><use href="#chev"/></svg></div></div>
+      <div class="btn ghost" style="margin-top:24px;color:var(--red)"><svg class="i"><use href="#out"/></svg>Sign out</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div>
+      <div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div>
+      <div class="tab on"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>Profile</div>
+    </div>
+  </div></div>
+  <figcaption><b>Profile</b><ul>
+    <li>Individually outlined 72pt buttons become grouped rows (56pt) under small section labels, so the whole menu fits without scrolling.</li>
+    <li>The same <code>GroupedRow</code> restyles the More sheet and Admin menu.</li>
+    <li>Sign out is shown here as a suggestion; today it lives in the header.</li>
+  </ul></figcaption></figure>
+
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Pickers, sheets and feedback</h2>
+  <p class="sub">Everything that opens over a screen uses one shell: a bottom sheet with a grab handle, a title row and one primary button. Today these are five different patterns (centred dropdown, centred modal, native dialogs, side drawer, plain sheet).</p>
+  <div class="screens">
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Injury</b> · step 2 of 6</span><span>Next: Symptoms</span></div><span class="lbl">Body Side</span><div class="seg"><span>Left</span><span class="on">Right</span><span>Both</span><span>N/A</span></div><span class="lbl">Body Part</span><div class="in focus"><span>Head</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Injury</span><div class="in"><span>Concussion</span><svg class="i"><use href="#down"/></svg></div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>Body Part</b><span class="link">Clear</span></div><div class="field" style="margin-bottom:8px"><svg class="i"><use href="#search"/></svg>Search body parts</div><div class="opt">Ankle</div><div class="opt">Elbow</div><div class="opt">Foot</div><div class="opt">Hand</div><div class="opt sel">Head<svg class="i"><use href="#check"/></svg></div><div class="opt">Hip</div><div class="opt">Knee</div></div></div></div><figcaption><b>Select, opened</b><ul><li>A bottom sheet replaces the small centred dropdown with its grey search bar. Options are 52pt rows (today about 38pt) and sit under the thumb.</li><li>The current choice is bold with a check. "Clear" moves into the sheet, so the field itself shows one icon, not two.</li><li>Search stays for long lists and can be dropped for lists under about eight options.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="d"></i><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Symptoms</b> · step 3 of 6</span><span>Next: Treatments</span></div><span class="lbl">Symptoms</span><div class="in focus"><span>Headache, Dizziness, Nausea</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Pain Rating</span><div class="in"><span>6 · Moderate</span><svg class="i"><use href="#down"/></svg></div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><div><b>Symptoms</b><small>3 selected</small></div><span class="link">Clear all</span></div><div class="field" style="margin-bottom:8px"><svg class="i"><use href="#search"/></svg>Search symptoms</div><div class="opt"><span class="cb"></span>Blurred vision</div><div class="opt"><span class="cb"></span>Confusion</div><div class="opt"><span class="cb on"><svg class="i"><use href="#check"/></svg></span>Dizziness</div><div class="opt"><span class="cb on"><svg class="i"><use href="#check"/></svg></span>Headache</div><div class="opt"><span class="cb on"><svg class="i"><use href="#check"/></svg></span>Nausea</div><div class="opt"><span class="cb"></span>Neck pain</div><div class="btn" style="margin-top:12px">Done</div></div></div></div><figcaption><b>Multi-select, opened</b><ul><li>The same sheet as the single select, plus checkboxes, a running count and an explicit Done button, so single and multi feel like one control.</li><li>Checked boxes are mint with an ink tick; the white tick on mint used today is low contrast.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Identification</b> · step 1 of 6</span><span>Next: Injury</span></div><span class="lbl">Athlete</span><div class="in"><span>Jordan Alvarez</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Incident Date</span><div class="in focus"><span>11/14/2026</span><svg class="i"><use href="#cal"/></svg></div><span class="lbl">Incident Time</span><div class="in"><span>4:35 PM</span><svg class="i"><use href="#clock"/></svg></div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>Incident Date</b><span class="link">Clear</span></div><div class="quick"><span class="chip">Today</span><span class="chip">Yesterday</span></div><div class="calh">November 2026<span><svg class="i"><use href="#back"/></svg><svg class="i"><use href="#chev"/></svg></span></div><div class="cal"><i>S</i><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span><span><b>6</b></span><span><b>7</b></span><span><b>8</b></span><span><b>9</b></span><span><b>10</b></span><span><b>11</b></span><span><b>12</b></span><span><b>13</b></span><span class="on"><b>14</b></span><span><b>15</b></span><span><b>16</b></span><span><b>17</b></span><span><b>18</b></span><span class="today"><b>19</b></span><span class="off"><b>20</b></span><span class="off"><b>21</b></span><span class="off"><b>22</b></span><span class="off"><b>23</b></span><span class="off"><b>24</b></span><span class="off"><b>25</b></span><span class="off"><b>26</b></span><span class="off"><b>27</b></span><span class="off"><b>28</b></span><span class="off"><b>29</b></span><span class="off"><b>30</b></span></div><div class="btn">Done</div></div></div></div><figcaption><b>Date picker, opened</b><ul><li>One calendar sheet with Today / Yesterday shortcuts, since most incidents are logged the same day.</li><li>The selected day is a mint disc and today has an ink ring. Days a field does not allow (here, future dates) are greyed.</li><li>Build note: on iOS the native inline picker can sit inside this sheet with a mint accent. Android currently opens the system dialog, so matching this exactly there means a JS calendar component.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Identification</b> · step 1 of 6</span><span>Next: Injury</span></div><span class="lbl">Athlete</span><div class="in"><span>Jordan Alvarez</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Incident Date</span><div class="in"><span>11/14/2026</span><svg class="i"><use href="#cal"/></svg></div><span class="lbl">Incident Time</span><div class="in focus"><span>4:35 PM</span><svg class="i"><use href="#clock"/></svg></div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>Incident Time</b><span class="link">Clear</span></div><div class="quick"><span class="chip">Now</span><span class="chip">15 min ago</span><span class="chip">1 hr ago</span></div><div class="wheel"><div><span class="">2</span><span class="n">3</span><span class="c">4</span><span class="n">5</span><span class="">6</span></div><div><span class="">25</span><span class="n">30</span><span class="c">35</span><span class="n">40</span><span class="">45</span></div><div><span class=""></span><span class="n"></span><span class="c">PM</span><span class="n">AM</span><span class=""></span></div></div><div class="btn">Done</div></div></div></div><figcaption><b>Time picker, opened</b><ul><li>Same sheet shell as the date picker. "Now" and the relative shortcuts cover the usual sideline case in one tap.</li><li>The wheel is the native iOS spinner inside the sheet; on Android the same build note as the date picker applies.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div><div class="search"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div><div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs <em>3</em></span><span class="chip">Treatment Tracker</span></div><div class="card"><div class="r1"><div><div class="name">Jordan Alvarez</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not cleared</span></div><div class="r2"><b>Concussion</b><span>11/14/2026 · #20418</span></div></div><div class="card"><div class="r1"><div><div class="name">Maya Chen</div><div class="meta">Girls Soccer · Westfield HS</div></div><span class="pill amber">Limited</span></div><div class="r2"><b>Ankle sprain</b><span>11/12/2026 · #20391</span></div></div><div class="card"><div class="r1"><div><div class="name">Devon Brooks</div><div class="meta">Wrestling · Westfield HS</div></div><span class="pill green">Cleared</span></div><div class="r2"><b>Shoulder strain</b><span>11/03/2026 · #20317</span></div></div></div><div class="tabbar"><div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div><div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div><div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div><div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div><div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div></div><div class="scrim" style="background:rgba(16,18,35,.86)"></div><div class="dial"><div>Scratchpad<span><svg class="i"><use href="#note"/></svg></span></div><div>Basic Treatment Tracker<span><svg class="i"><use href="#clip"/></svg></span></div><div>Report Treatment<span><svg class="i"><use href="#kit"/></svg></span></div><div>Report Incident<span><svg class="i"><use href="#alert"/></svg></span></div></div><div class="fab" style="bottom:92px;background:var(--surface)"><svg class="i l"><use href="#x"/></svg></div></div></div><figcaption><b>Add menu, opened</b><ul><li>The existing four speed-dial actions as labelled 48pt tiles over a dark scrim, with full-size white labels.</li><li>Report Incident, the most urgent action, sits closest to the thumb. The add button becomes the close button.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div><div class="search"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div><div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs <em>3</em></span><span class="chip">Treatment Tracker</span></div><div class="card"><div class="r1"><div><div class="name">Jordan Alvarez</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not cleared</span></div><div class="r2"><b>Concussion</b><span>11/14/2026 · #20418</span></div></div><div class="card"><div class="r1"><div><div class="name">Maya Chen</div><div class="meta">Girls Soccer · Westfield HS</div></div><span class="pill amber">Limited</span></div><div class="r2"><b>Ankle sprain</b><span>11/12/2026 · #20391</span></div></div><div class="card"><div class="r1"><div><div class="name">Devon Brooks</div><div class="meta">Wrestling · Westfield HS</div></div><span class="pill green">Cleared</span></div><div class="r2"><b>Shoulder strain</b><span>11/03/2026 · #20317</span></div></div></div><div class="tabbar"><div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div><div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg><em>2</em></span>Rosters</div><div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div><div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div><div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>Filter reports</b><span class="link">Clear filters</span></div><div class="two"><div><span class="lbl">From Date</span><div class="in"><span>11/01/2026</span><svg class="i"><use href="#cal"/></svg></div></div><div><span class="lbl">To Date</span><div class="in"><span class="ph">Any</span><svg class="i"><use href="#cal"/></svg></div></div></div><div class="two"><div><span class="lbl">Report ID</span><div class="in"><span class="ph">e.g. 20418</span></div></div><div><span class="lbl">Name</span><div class="in"><span class="ph">Athlete</span></div></div></div><div class="two"><div><span class="lbl">Injury</span><div class="in"><span class="ph">Any</span><svg class="i"><use href="#down"/></svg></div></div><div><span class="lbl">Sport</span><div class="in"><span>Football</span><svg class="i"><use href="#down"/></svg></div></div></div><span class="lbl">RTP/L Status</span><div class="chips" style="margin-bottom:20px"><span class="chip">Any</span><span class="chip on">Not cleared</span><span class="chip">Limited</span><span class="chip">Cleared</span></div><div class="btn">Search</div></div></div></div><figcaption><b>Filters, opened</b><ul><li>The side drawer becomes a bottom sheet with the same seven fields, paired two-up so everything fits without scrolling.</li><li>RTP/L status is a chip row instead of a select, because it has only a few values.</li><li>One primary action (Search); "Clear filters" is a text link in the header.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Injury</b> · step 2 of 6</span><span>Next: Symptoms</span></div><span class="lbl">Photo/Notes</span><div class="in focus" style="border-style:dashed;justify-content:center;color:var(--ink-2);font-weight:600"><svg class="i"><use href="#attach"/></svg><span>Add photo or note</span></div><span class="lbl">Body Part</span><div class="in"><span>Head</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Injury</span><div class="in"><span>Concussion</span><svg class="i"><use href="#down"/></svg></div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>Add photo</b></div><div class="group"><div class="row"><span class="tile"><svg class="i"><use href="#camera"/></svg></span><div class="g">Camera<small>Take a photo now</small></div><svg class="i"><use href="#chev"/></svg></div><div class="row"><span class="tile in2"><svg class="i"><use href="#image"/></svg></span><div class="g">Image Library<small>Choose an existing photo</small></div><svg class="i"><use href="#chev"/></svg></div></div><div class="btn ghost" style="margin-top:12px">Cancel</div></div></div></div><figcaption><b>Attach photo, opened</b><ul><li>The same two options as today (Camera, Image Library) as grouped rows with a clear Cancel.</li><li>This is the shared action-sheet pattern for any short list of actions.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Edit report</b><span>#20418 · Jordan Alvarez</span></div><span class="btn sm ghost">Discard</span><span class="btn sm">Save</span></div><div class="steps"><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="stepl"><span><b>Injury</b> · step 2 of 6</span><span>Next: Symptoms</span></div><span class="lbl">Body Side</span><div class="seg"><span>Left</span><span class="on">Right</span><span>Both</span><span>N/A</span></div><span class="lbl">Body Part <span class="req">*</span></span><div class="in err"><span class="ph">Select body part</span><svg class="i"><use href="#down"/></svg></div><div class="errm"><svg class="i s"><use href="#alert"/></svg>Please select a body part</div><span class="lbl">Injury</span><div class="in"><span>Concussion</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Description</span><div class="in area">Helmet-to-helmet contact on kickoff return.</div></div><div class="toast bad" style="bottom:104px"><svg class="i"><use href="#alert"/></svg><div>Couldn’t save report<small>1 field on this step needs attention</small></div></div><div class="toast" style="bottom:28px"><svg class="i"><use href="#check-c"/></svg><div>Report saved<small>Dismisses after 3 seconds</small></div></div></div></div><figcaption><b>Validation and toasts</b><ul><li>Error fields get a 2pt red border plus an icon and message directly under the field, so the error is never colour-only. Required fields carry a red asterisk.</li><li>Toasts share one ink style with a coloured icon (mint for success, red for error), set up once in the existing toast library’s config. Both are shown together here only for comparison.</li><li>Destructive confirmations (Delete, Discard changes) stay as native system alerts.</li></ul></figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Offline mode</h2>
+  <p class="sub">Sidelines and gyms often have no signal, and the app already queues incident reports on the device. These screens make that visible: one global strip for the connection state, clear labels for what is queued, and the same empty state wherever a screen needs the server.</p>
+  <div class="screens">
+<figure><div class="scroller"><div class="phone"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip"><svg class="i"><use href="#offline"/></svg>Offline · new reports save to this device</div><div class="body"><div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div><div class="search dis"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div><div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs</span><span class="chip">Treatment Tracker</span></div><div class="sect" style="margin-top:4px">Waiting to send · 2</div><div class="card"><div class="r1"><div><div class="name">Sam Ortiz</div><div class="meta">JV Basketball · Westfield HS</div></div><span class="pill grey">Queued</span></div><div class="r2"><b>Finger dislocation</b><span><svg class="i s"><use href="#sync"/></svg>Saved 4:42 PM</span></div></div><div class="card"><div class="r1"><div><div class="name">Riley Park</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill grey">Queued</span></div><div class="r2"><b>Ankle sprain</b><span><svg class="i s"><use href="#sync"/></svg>Saved 4:58 PM</span></div></div><div class="hint"><svg class="i"><use href="#offline"/></svg><span>Reports you already submitted will show again when you are back online.</span></div><div class="fab"><svg class="i l"><use href="#plus"/></svg></div></div><div class="tabbar"><div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div><div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg></span>Rosters</div><div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div><div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div><div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div></div></div></div><figcaption><b>Reports, offline with queued reports</b><ul><li>A slim ink strip under the status bar on every screen says the app is offline and what that means. It is one global component, not a per-screen message.</li><li>Queued reports get their own "Waiting to send" group and a grey Queued pill with the time they were saved. They stay tappable for editing.</li><li>Search and filters are dimmed because they need the server. The add button stays fully active.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip"><svg class="i"><use href="#offline"/></svg>Offline · new reports save to this device</div><div class="body"><div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div><div class="search dis"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div><div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs</span><span class="chip">Treatment Tracker</span></div><div class="empty"><div class="circ"><svg class="i"><use href="#offline"/></svg></div><b>You’re offline</b><p>You can still create an incident report. It will be submitted when you are back online.</p><div class="btn"><svg class="i"><use href="#plus"/></svg>Report incident</div></div><div class="fab"><svg class="i l"><use href="#plus"/></svg></div></div><div class="tabbar"><div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div><div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg></span>Rosters</div><div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div><div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div><div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div></div></div></div><figcaption><b>Reports, offline and nothing queued</b><ul><li>Replaces the plain "Ooops! Network unreachable" text with the shared empty state: icon, title, the same reassurance message, and a direct Report incident button.</li><li>The other tabs (Treatment Logs, Treatment Tracker) use the same layout with their own message.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip"><svg class="i"><use href="#offline"/></svg>Offline · new reports save to this device</div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>New report</b><span>Will send when you’re back online</span></div><span class="btn sm">Save</span></div><div class="steps"><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div><div class="stepl"><span><b>Identification</b> · step 1 of 6</span><span>Next: Injury</span></div><div class="hint"><svg class="i"><use href="#offline"/></svg><span>Teams and athletes come from the list saved on this device. If someone is missing, use “Athlete not listed”.</span></div><span class="lbl">Team</span><div class="in"><span>JV Basketball</span><svg class="i"><use href="#down"/></svg></div><span class="lbl">Athlete</span><div class="in"><span>Sam Ortiz</span><svg class="i"><use href="#down"/></svg></div><div class="link" style="margin:-8px 0 16px">Athlete not listed?</div><span class="lbl">Incident Date</span><div class="in"><span>11/19/2026</span><svg class="i"><use href="#cal"/></svg></div></div><div class="actionbar"><div class="btn ghost" style="flex:1">Back</div><div class="btn" style="flex:2">Next: Injury</div></div></div></div><figcaption><b>Incident report form, offline</b><ul><li>The form works exactly as it does online. The header subtitle and one grey hint explain the two differences: where the pick-lists come from, and when the report is sent.</li><li>On the last step the primary button reads "Save offline", and the confirmation toast reads "Saved on this device. It will send when you’re back online."</li><li>Actions that need the server (Duplicate, Delete, QR code) are dimmed while offline instead of failing with an error toast after the tap.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip ok"><svg class="i"><use href="#online"/></svg>Back online · sending 2 reports</div><div class="body"><div class="hdr"><div><div class="org">Westfield High School</div><div class="title">Reports</div></div><div class="avatar">CR</div></div><div class="search"><div class="field"><svg class="i"><use href="#search"/></svg>Search reports</div><div class="iconbtn"><svg class="i"><use href="#sliders"/></svg></div></div><div class="chips"><span class="chip on">Incident Reports</span><span class="chip">Treatment Logs</span><span class="chip">Treatment Tracker</span></div><div class="card"><div class="r1"><div><div class="name">Sam Ortiz</div><div class="meta">JV Basketball · Westfield HS</div></div><span class="pill grey spin">Sending…</span></div><div class="r2"><b>Finger dislocation</b><span><svg class="i s"><use href="#sync"/></svg>Saved 4:42 PM</span></div></div><div class="card"><div class="r1"><div><div class="name">Riley Park</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not sent</span></div><div class="r2"><b>Ankle sprain</b><span>Saved 4:58 PM</span></div><div class="errline"><svg class="i s"><use href="#alert"/></svg>Athlete is required. Tap to fix and resend.</div></div><div class="card"><div class="r1"><div><div class="name">Jordan Alvarez</div><div class="meta">Varsity Football · Westfield HS</div></div><span class="pill red">Not cleared</span></div><div class="r2"><b>Concussion</b><span>11/14/2026 · #20418</span></div></div><div class="fab"><svg class="i l"><use href="#plus"/></svg></div></div><div class="tabbar"><div class="tab on"><span class="ic"><svg class="i"><use href="#clip"/></svg></span>Reports</div><div class="tab"><span class="ic"><svg class="i"><use href="#users"/></svg></span>Rosters</div><div class="tab"><span class="ic"><svg class="i"><use href="#shield"/></svg></span>Admin</div><div class="tab"><span class="ic"><svg class="i"><use href="#check-c"/></svg></span>Compliance</div><div class="tab"><span class="ic"><svg class="i"><use href="#menu"/></svg></span>More</div></div></div></div><figcaption><b>Back online, syncing</b><ul><li>The strip turns mint while the queue is sent, then disappears. Server reports load back in under the queued ones.</li><li>The three queue states map to the existing ones: Queued, Sending… (PENDING) and Not sent (ERROR).</li><li>A failed report shows the server’s reason on the card and opens straight into the form to fix it, instead of only a red box reading "ERROR".</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip"><svg class="i"><use href="#offline"/></svg>Offline · new reports save to this device</div><div class="body"><div class="nav"><span class="back"><svg class="i l"><use href="#back"/></svg></span><div class="t"><b>Scratchpad</b></div></div><div class="empty" style="padding-top:96px"><div class="circ"><svg class="i"><use href="#offline"/></svg></div><b>Scratchpad needs a connection</b><p>Your notes are safe on the server and will be here when you are back online.</p><div class="btn ghost"><svg class="i"><use href="#sync"/></svg>Try again</div></div></div></div></div><figcaption><b>Online-only screen, offline</b><ul><li>Screens that cannot work offline (Scratchpad, Admin settings, Pending athletes, the RTP/RTL viewer list) all use this one layout with their existing message.</li><li>A Try again button is added so people do not have to leave and re-enter the screen.</li></ul></figcaption></figure>
+<figure><div class="scroller"><div class="phone white"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="strip"><svg class="i"><use href="#offline"/></svg>Offline · no internet connection</div><div class="body" style="padding:0 24px"><img src="assets/IF-logo.png" alt="InjureFree" style="height:40px;margin:28px 0 36px;display:block"><div class="title">Sign in</div><p style="color:var(--ink-2);margin:6px 0 20px">Use your InjureFree email and password.</p><div class="hint"><svg class="i"><use href="#offline"/></svg><span>No internet connection. Connect to Wi-Fi or mobile data to sign in.</span></div><span class="lbl">Email</span><div class="in"><span>coach.rivera@westfield.org</span></div><span class="lbl">Password</span><div class="in"><span style="letter-spacing:3px">••••••••••</span><svg class="i"><use href="#eye"/></svg></div><div class="btn dis" style="margin-top:8px">Sign in</div><div class="btn ghost dis" style="margin-top:12px"><img src="assets/smcc_small_logo.png" alt="" style="width:22px;height:22px">Sign in with SMCC</div></div></div></div><figcaption><b>Sign in, offline</b><ul><li>Signing in needs the server, so both buttons are dimmed and the reason is stated up front.</li><li>This is a new state: today the attempt goes through and fails with an error toast.</li></ul></figcaption></figure>
+  </div>
+</div></section>
+
+<section style="border:0"><div class="wrap">
+  <h2>How it rolls out</h2>
+  <p class="sub">Three passes, each shippable on its own. File-by-file detail is in <code>README.md</code> in this folder.</p>
+  <div class="principles">
+    <p><b>1 · Tokens and primitives</b>Colours, type scale, Button, Input, ListCard, Tab, FAB, tab bar. Restyles most of the app with no screen edits.</p>
+    <p><b>2 · New shared pieces</b>StatusPill, ScreenHeader, GroupedRow, SegmentedControl; remove the blur backgrounds; flatten the search bars.</p>
+    <p><b>3 · Screen layouts</b>Login, Reports header, report-form stepper and bottom action bar, Rosters rows, Compliance hero, Profile.</p>
+  </div>
+</div></section>
+</main>
+</body>
+</html>
